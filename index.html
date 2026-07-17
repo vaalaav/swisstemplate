@@ -1,1 +1,649 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAPEN — Datenverarbeitung, API-Entwicklung, Automatisierung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
 
+  :root{
+    --bg:#EFEFEC;
+    --bg-alt:#E4E2DB;
+    --panel:#F7F6F2;
+    --ink:#14141A;
+    --red:#E63C29;
+    --steel:#3D4652;
+    --line:#C6C3BB;
+    --line-strong:#A9A69D;
+    --mono-grey:#84807A;
+    --display: 'Archivo', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --tick: 8px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{
+    max-width:1240px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- corner ticks, used as a recurring instrument motif ---------- */
+  .ticked{
+    position:relative;
+    border:1px solid var(--line);
+  }
+  .ticked::before, .ticked::after,
+  .ticked .tick-br-a, .ticked .tick-br-b{
+    content:"";
+    position:absolute;
+    background:var(--ink);
+  }
+  .ticked::before{ top:-1px; left:-1px; width:var(--tick); height:2px; }
+  .ticked::after{ top:-1px; left:-1px; width:2px; height:var(--tick); }
+  .ticked .tick-br-a{ bottom:-1px; right:-1px; width:var(--tick); height:2px; }
+  .ticked .tick-br-b{ bottom:-1px; right:-1px; width:2px; height:var(--tick); }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--red);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"+";
+    font-weight:700;
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    background:rgba(239,239,236,.9);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    max-width:1240px;
+    margin:0 auto;
+    padding:18px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .logo{
+    font-family:var(--display);
+    font-weight:900;
+    font-size:20px;
+    letter-spacing:-.01em;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .logo span{
+    font-family:var(--mono);
+    font-weight:400;
+    font-size:11px;
+    color:var(--mono-grey);
+    letter-spacing:.08em;
+  }
+  .nav-links{
+    display:flex;
+    gap:34px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+  }
+  .nav-links a{
+    position:relative;
+    padding-bottom:3px;
+    color:var(--steel);
+    transition:color .2s;
+  }
+  .nav-links a:hover{ color:var(--ink); }
+  .nav-links a::after{
+    content:"";
+    position:absolute;
+    left:0; bottom:0;
+    width:0; height:1px;
+    background:var(--red);
+    transition:width .25s;
+  }
+  .nav-links a:hover::after{ width:100%; }
+
+  .btn{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:11px 20px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--bg);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:background .2s, color .2s, border-color .2s;
+    cursor:pointer;
+  }
+  .btn:hover{ background:var(--red); border-color:var(--red); color:#fff; }
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink);
+  }
+  .btn-ghost:hover{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+  .nav-cta{ display:none; }
+  @media(min-width:860px){ .nav-cta{ display:inline-flex; } }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:168px 0 90px;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    background-position:center top;
+    -webkit-mask-image:linear-gradient(to bottom, black 60%, transparent 100%);
+    mask-image:linear-gradient(to bottom, black 60%, transparent 100%);
+    overflow:hidden;
+  }
+  .hero-inner{ position:relative; z-index:2; }
+  .hero .eyebrow{ margin-bottom:22px; }
+  h1{
+    font-family:var(--display);
+    font-weight:900;
+    font-size:clamp(40px, 7vw, 82px);
+    line-height:0.98;
+    letter-spacing:-.02em;
+    max-width:16ch;
+  }
+  h1 em{
+    font-style:normal;
+    color:var(--red);
+  }
+  .hero-sub{
+    margin-top:28px;
+    max-width:52ch;
+    font-size:18px;
+    color:var(--steel);
+  }
+  .hero-actions{
+    margin-top:40px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  #reticle{
+    position:absolute;
+    width:26px; height:26px;
+    pointer-events:none;
+    z-index:3;
+    transform:translate(-50%,-50%);
+    opacity:0;
+    transition:opacity .2s;
+  }
+  #reticle::before, #reticle::after{
+    content:"";
+    position:absolute;
+    background:var(--red);
+  }
+  #reticle::before{ top:50%; left:0; width:100%; height:1px; }
+  #reticle::after{ top:0; left:50%; width:1px; height:100%; }
+  #reticle .coord{
+    position:absolute;
+    top:16px; left:16px;
+    white-space:nowrap;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--red);
+    background:var(--bg);
+    padding:2px 5px;
+    border:1px solid var(--red);
+  }
+
+  /* ---------- metrics band ---------- */
+  .metrics{
+    padding:0 0 100px;
+    position:relative;
+    z-index:2;
+  }
+  .metrics-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media(min-width:760px){ .metrics-grid{ grid-template-columns:repeat(4, 1fr); } }
+  .metric{
+    background:var(--panel);
+    padding:26px 22px;
+    position:relative;
+  }
+  .metric-num{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(22px, 3vw, 30px);
+    color:var(--ink);
+  }
+  .metric-label{
+    margin-top:8px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--mono-grey);
+  }
+
+  /* ---------- section shell ---------- */
+  section{ position:relative; padding:100px 0; }
+  .section-head{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    margin-bottom:56px;
+    max-width:64ch;
+  }
+  h2{
+    font-family:var(--display);
+    font-weight:800;
+    font-size:clamp(30px, 4vw, 46px);
+    letter-spacing:-.01em;
+  }
+  .section-lede{ color:var(--steel); font-size:16.5px; max-width:56ch; }
+
+  /* ---------- services ---------- */
+  #leistungen{ background:var(--bg-alt); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .services-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:1px;
+    background:var(--line-strong);
+    border:1px solid var(--line-strong);
+  }
+  @media(min-width:860px){ .services-grid{ grid-template-columns:repeat(3, 1fr); } }
+  .service{
+    background:var(--panel);
+    padding:38px 30px 32px;
+    display:flex;
+    flex-direction:column;
+    min-height:340px;
+  }
+  .service-id{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--red);
+    letter-spacing:.06em;
+  }
+  .service h3{
+    margin-top:20px;
+    font-family:var(--display);
+    font-weight:800;
+    font-size:23px;
+    letter-spacing:-.01em;
+  }
+  .service p{
+    margin-top:14px;
+    color:var(--steel);
+    font-size:15px;
+    flex-grow:1;
+  }
+  .tags{
+    margin-top:24px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .tag{
+    font-family:var(--mono);
+    font-size:11px;
+    padding:5px 9px;
+    border:1px solid var(--line-strong);
+    color:var(--steel);
+    letter-spacing:.02em;
+  }
+
+  /* ---------- process / ablauf ---------- */
+  .process{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:0;
+    counter-reset:step;
+  }
+  @media(min-width:860px){ .process{ grid-template-columns:repeat(4, 1fr); } }
+  .step{
+    position:relative;
+    padding:0 26px 0 0;
+    border-top:2px solid var(--ink);
+    padding-top:22px;
+  }
+  .step + .step{ margin-top:38px; }
+  @media(min-width:860px){
+    .step + .step{ margin-top:0; }
+    .step{ border-left:1px solid var(--line); padding-left:26px; }
+    .step:first-child{ border-left:none; padding-left:0; }
+  }
+  .step-num{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--mono-grey);
+  }
+  .step h3{
+    margin-top:14px;
+    font-family:var(--display);
+    font-weight:700;
+    font-size:19px;
+  }
+  .step p{
+    margin-top:10px;
+    font-size:14.5px;
+    color:var(--steel);
+  }
+
+  /* ---------- contact/cta ---------- */
+  #kontakt{
+    background:var(--ink);
+    color:var(--bg);
+    border-top:1px solid var(--line);
+  }
+  #kontakt .eyebrow{ color:var(--red); }
+  #kontakt h2{ color:var(--bg); max-width:18ch; }
+  #kontakt .section-lede{ color:#B9B7B0; }
+  .kontakt-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:20px;
+    margin-top:36px;
+  }
+  #kontakt .btn{
+    background:var(--red);
+    border-color:var(--red);
+    color:#fff;
+  }
+  #kontakt .btn:hover{ background:#fff; color:var(--ink); border-color:#fff; }
+  #kontakt .btn-ghost{
+    background:transparent;
+    color:var(--bg);
+    border-color:#5a5a63;
+  }
+  #kontakt .btn-ghost:hover{ background:var(--bg); color:var(--ink); }
+
+  .coords{
+    margin-top:70px;
+    padding-top:22px;
+    border-top:1px solid #33333c;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:14px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:#8c8b92;
+    letter-spacing:.03em;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    background:var(--bg);
+    padding:26px 0;
+    border-top:1px solid var(--line);
+  }
+  .foot-row{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:12px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--mono-grey);
+    letter-spacing:.03em;
+  }
+
+  :focus-visible{
+    outline:2px solid var(--red);
+    outline-offset:3px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    #reticle{ transition:none; }
+    *{ transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">VAPEN <span>CH · DATA ENGINEERING</span></div>
+    <div class="nav-links">
+      <a href="#leistungen">Leistungen</a>
+      <a href="#ablauf">Ablauf</a>
+      <a href="#kennzahlen">Kennzahlen</a>
+      <a href="#kontakt">Kontakt</a>
+    </div>
+    <a href="#kontakt" class="btn nav-cta">Projekt anfragen</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero" id="hero">
+    <div id="reticle"><span class="coord">X:000 Y:000</span></div>
+    <div class="wrap hero-inner">
+      <div class="eyebrow">Bern, Schweiz — seit 2019</div>
+      <h1>Grosse Datenmengen.<br><em>Präzise</em> verarbeitet.</h1>
+      <p class="hero-sub">Wir entwickeln Schnittstellen, automatisieren wiederkehrende Prozesse und bringen Ordnung in Ihre Datenmassen — mit derselben Präzision, die man von Schweizer Ingenieurskunst erwartet.</p>
+      <div class="hero-actions">
+        <a href="#kontakt" class="btn">Anfrage stellen</a>
+        <a href="#leistungen" class="btn btn-ghost">Leistungen ansehen</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap metrics" id="kennzahlen">
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-num" data-target="2480000" data-suffix="+">0</div>
+        <div class="metric-label">Datensätze / Monat</div>
+      </div>
+      <div class="metric">
+        <div class="metric-num" data-target="99.9" data-suffix="%" data-decimals="1">0</div>
+        <div class="metric-label">Verfügbarkeit</div>
+      </div>
+      <div class="metric">
+        <div class="metric-num" data-target="120" data-prefix="&lt;" data-suffix="ms">0</div>
+        <div class="metric-label">API-Antwortzeit</div>
+      </div>
+      <div class="metric">
+        <div class="metric-num" data-target="14" data-suffix="">0</div>
+        <div class="metric-label">Länder im Einsatz</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="leistungen">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Katalog — 3 Bereiche</div>
+        <h2>Leistungen</h2>
+        <p class="section-lede">Drei Disziplinen, ein Ziel: Ihre Daten und Systeme arbeiten zuverlässig zusammen — ohne manuellen Mehraufwand.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service">
+          <div class="service-id">01 / 03</div>
+          <h3>Datenverarbeitung</h3>
+          <p>Wir bündeln, bereinigen und strukturieren grosse Datenmengen aus verschiedensten Quellen — bereit für Analyse, Reporting oder maschinelles Lernen.</p>
+          <div class="tags">
+            <span class="tag">ETL-Pipelines</span>
+            <span class="tag">Datenbereinigung</span>
+            <span class="tag">Batch &amp; Streaming</span>
+          </div>
+        </div>
+        <div class="service">
+          <div class="service-id">02 / 03</div>
+          <h3>API-Entwicklung</h3>
+          <p>Massgeschneiderte Schnittstellen, die Ihre Systeme mit externen Diensten verbinden — dokumentiert, versioniert und stabil im Betrieb.</p>
+          <div class="tags">
+            <span class="tag">REST &amp; GraphQL</span>
+            <span class="tag">Webhooks</span>
+            <span class="tag">Dokumentation</span>
+          </div>
+        </div>
+        <div class="service">
+          <div class="service-id">03 / 03</div>
+          <h3>Automatisierung</h3>
+          <p>Skripte und Workflows, die wiederkehrende Aufgaben zuverlässig übernehmen — von der einfachen Routine bis zur komplexen Prozesskette.</p>
+          <div class="tags">
+            <span class="tag">Cron &amp; Scheduler</span>
+            <span class="tag">CI/CD</span>
+            <span class="tag">Monitoring</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ablauf">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Vom Erstgespräch zur Übergabe</div>
+        <h2>Ablauf</h2>
+        <p class="section-lede">Ein klar strukturierter Weg von der ersten Anfrage bis zum fertigen, dokumentierten System.</p>
+      </div>
+
+      <div class="process">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Anfrage</h3>
+          <p>Sie schildern uns Ihre Datenlage und Ihr Ziel. Wir hören zu und stellen die richtigen Fragen.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Analyse</h3>
+          <p>Wir prüfen Quellen, Formate und Schnittstellen und skizzieren die technische Lösung.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Umsetzung</h3>
+          <p>Entwicklung in kurzen, nachvollziehbaren Etappen — mit laufendem Austausch.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h3>Übergabe</h3>
+          <p>Sie erhalten dokumentierten, wartbaren Code und eine Einführung ins System.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontakt">
+    <div class="wrap">
+      <div class="eyebrow">Kontakt</div>
+      <h2>Bereit für Ordnung in Ihren Daten?</h2>
+      <p class="section-lede">Schildern Sie uns kurz Ihr Vorhaben — wir melden uns innert zwei Werktagen mit einer ersten Einschätzung.</p>
+      <div class="kontakt-row">
+        <a href="mailto:anfrage@vapen.ch" class="btn">anfrage@vapen.ch</a>
+        <a href="#leistungen" class="btn btn-ghost">Leistungen ansehen</a>
+      </div>
+      <div class="coords">
+        <span>46.9480° N, 7.4474° O — BERN, SCHWEIZ</span>
+        <span>VAPEN GMBH</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© 2026 VAPEN — DATENVERARBEITUNG, API-ENTWICKLUNG, AUTOMATISIERUNG</span>
+    <span>GESTALTUNG NACH SCHWEIZER RASTER</span>
+  </div>
+</footer>
+
+<script>
+  // precision reticle following the cursor within the hero section
+  const hero = document.getElementById('hero');
+  const reticle = document.getElementById('reticle');
+  const coord = reticle.querySelector('.coord');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (hero && reticle && !reduceMotion) {
+    hero.addEventListener('mousemove', (e) => {
+      const rect = hero.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      reticle.style.left = x + 'px';
+      reticle.style.top = y + 'px';
+      reticle.style.opacity = '1';
+      coord.textContent = 'X:' + String(Math.round(x)).padStart(3,'0') + ' Y:' + String(Math.round(y)).padStart(3,'0');
+    });
+    hero.addEventListener('mouseleave', () => { reticle.style.opacity = '0'; });
+  }
+
+  // animated instrument-style counters
+  const metrics = document.querySelectorAll('.metric-num');
+  function animateCounter(el){
+    const target = parseFloat(el.dataset.target);
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    if (reduceMotion) {
+      el.textContent = prefix + target.toLocaleString('de-CH', {minimumFractionDigits:decimals, maximumFractionDigits:decimals}) + suffix;
+      return;
+    }
+    const duration = 1400;
+    const start = performance.now();
+    function tick(now){
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = target * eased;
+      el.textContent = prefix + value.toLocaleString('de-CH', {minimumFractionDigits:decimals, maximumFractionDigits:decimals}) + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounter(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.4 });
+
+  metrics.forEach(m => observer.observe(m));
+</script>
+
+</body>
+</html>
